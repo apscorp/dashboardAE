@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dashboard AE · Five Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f4f9;--card:#fff;--ink:#14213d;--mute:#6b7690;--line:#e1e5ee;--acc:#2f5bff;--accs:#e6ecff;--ok:#12805c;--warn:#b86e00;--bad:#c62f3d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--card:#172038;--ink:#e8ecf8;--mute:#93a0bf;--line:#26314f;--acc:#7d9bff;--accs:#202c52;--ok:#4fd1a1;--warn:#f0b04a;--bad:#ff7b87}}
+:root[data-theme="dark"]{--bg:#0e1424;--card:#172038;--ink:#e8ecf8;--mute:#93a0bf;--line:#26314f;--acc:#7d9bff;--accs:#202c52;--ok:#4fd1a1;--warn:#f0b04a;--bad:#ff7b87}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:26px;font-weight:800;margin:0;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:2px 0 0}
+h2{font-size:15px;font-weight:700;margin:0 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.kpi b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.kpi span{color:var(--mute);font-size:12.5px}
+.kpi.alert b{color:var(--bad)}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 10px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button{cursor:pointer;font-weight:700}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+:root[data-theme="dark"] button.pri{color:#0e1424}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.pri{color:#0e1424}}
+.x{padding:2px 8px;color:var(--mute);background:none;border:0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{text-align:left;font-weight:700;color:var(--mute);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--accs);color:var(--acc)}
+.pill.Review{background:rgba(184,110,0,.14);color:var(--warn)}
+.pill.Revisi{background:rgba(198,47,61,.13);color:var(--bad)}
+.pill.Selesai{background:rgba(18,128,92,.14);color:var(--ok)}
+.bar{height:6px;border-radius:9px;background:var(--line);min-width:70px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.late{color:var(--bad);font-weight:700}
+.sm{color:var(--mute);font-size:12px}
+.task{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.task input{width:auto;accent-color:var(--acc)}
+.task.done .t{text-decoration:line-through;color:var(--mute)}
+.task .t{flex:1;min-width:0}
+.pr{width:8px;height:8px;border-radius:50%;flex:none}
+.pipe{display:grid;grid-template-columns:80px 1fr 24px;gap:8px;align-items:center;margin:7px 0;font-size:13px}
+.empty{color:var(--mute);padding:14px 0;text-align:center}
+.note{font-size:12px;color:var(--mute);margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Dashboard Account Executive</h1>
+    <p class="sub">Five Arena · <span id="tgl"></span></p>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <span id="sync" class="sm" role="status"></span>
+    <button id="reset" title="Ganti semua data dengan data contoh">Reset data contoh</button>
+  </div>
+</header>
+
+<section class="kpis" id="kpis"></section>
+
+<div class="grid">
+  <div class="col">
+    <section class="card">
+      <h2>Proyek klien</h2>
+      <div class="tools">
+        <select id="fs" aria-label="Filter status"></select>
+        <input id="cari" placeholder="Cari klien atau proyek" aria-label="Cari">
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>Klien / proyek</th><th>Status</th><th>Deadline</th><th>Nilai</th><th>Progres</th><th></th></tr></thead>
+        <tbody id="pb"></tbody>
+      </table></div>
+      <div class="tools" style="margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)">
+        <input id="pk" placeholder="Klien" style="flex:1;min-width:110px">
+        <input id="pp" placeholder="Nama proyek" style="flex:2;min-width:140px">
+        <input id="pn" type="number" min="0" placeholder="Nilai (Rp juta)" style="width:130px">
+        <input id="pd" type="date" aria-label="Deadline">
+        <button class="pri" id="addP">Tambah proyek</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card">
+      <h2>Tugas saya</h2>
+      <div class="tools">
+        <input id="tt" placeholder="Tugas baru" style="flex:1;min-width:120px">
+        <input id="td" type="date" aria-label="Tenggat">
+        <select id="tp" aria-label="Prioritas"><option value="2">Tinggi</option><option value="1" selected>Sedang</option><option value="0">Rendah</option></select>
+        <button class="pri" id="addT">Tambah tugas</button>
+      </div>
+      <div id="tl"></div>
+    </section>
+    <section class="card">
+      <h2>Sebaran status proyek</h2>
+      <div id="pipe"></div>
+    </section>
+  </div>
+</div>
+<p class="note">Data awal berupa contoh. Ubah atau hapus sesuai pekerjaan Anda. Setiap perubahan otomatis disimpan ke Google Sheets.</p>
+</div>
+
+<script>
+const ST=["Brief","Produksi","Review","Revisi","Selesai"];
+const KEY="fa-ae-v1";
+const iso=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const today=iso(0);
+const seed=()=>({p:[
+ {id:1,k:"Nusantara Foods",n:"Kampanye Ramadan 2027",s:"Produksi",d:iso(9),v:180,g:55},
+ {id:2,k:"Bank Sinar",n:"Konten media sosial Q1",s:"Review",d:iso(2),v:120,g:80},
+ {id:3,k:"Kopi Tanah",n:"Rebranding kemasan",s:"Revisi",d:iso(-1),v:95,g:70},
+ {id:4,k:"Mobilindo",n:"Event peluncuran SUV",s:"Brief",d:iso(21),v:350,g:10},
+ {id:5,k:"Sehat Farma",n:"Video edukasi produk",s:"Selesai",d:iso(-6),v:75,g:100}],
+ t:[
+ {id:1,x:"Kirim revisi final ke Kopi Tanah",d:iso(0),r:2,c:false},
+ {id:2,x:"Follow up approval konten Bank Sinar",d:iso(1),r:2,c:false},
+ {id:3,x:"Susun proposal Mobilindo",d:iso(5),r:1,c:false},
+ {id:4,x:"Rekap laporan mingguan klien",d:iso(3),r:1,c:false},
+ {id:5,x:"Invoice Sehat Farma",d:iso(-2),r:0,c:true}]});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.p)S=seed();
+/* ===== Konfigurasi Google Sheets (isi setelah deploy Apps Script) ===== */
+const API_URL="https://script.google.com/macros/s/AKfycbxjnbc9Gw3ecyzWlZqMcf56XThi3WAbrRyJ7lNG7_u2zgnXT2fBD6NMoWAEE7Bi7hdQ/exec";   // contoh: https://script.google.com/macros/s/XXXX/exec
+const TOKEN="890890";     // harus sama dengan TOKEN di Code.gs
+/* ======================================================================= */
+const setSt=(t,c)=>{const e=document.getElementById("sync");e.textContent=t;e.style.color=c||"var(--mute)"};
+let tmr;
+const save=()=>{
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(!API_URL)return;
+  clearTimeout(tmr);setSt("Menyimpan…");
+  tmr=setTimeout(async()=>{
+    try{
+      const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:TOKEN,p:S.p,t:S.t})});
+      const j=await r.json();if(!j.ok)throw 0;
+      setSt("Tersimpan di Google Sheets","var(--ok)");
+    }catch(e){setSt("Gagal menyimpan ke Google Sheets. Data masih aman di browser.","var(--bad)")}
+  },800);
+};
+async function load(){
+  if(!API_URL){setSt("Mode lokal: belum terhubung ke Google Sheets");return}
+  setSt("Memuat dari Google Sheets…");
+  try{
+    const r=await fetch(API_URL+"?token="+encodeURIComponent(TOKEN));
+    const j=await r.json();if(!j.ok)throw 0;
+    if(!j.p.length&&!j.t.length){S=seed();all();return}
+    S={p:j.p,t:j.t};
+    kpis();projects();tasks();pipe();
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    setSt("Terhubung ke Google Sheets","var(--ok)");
+  }catch(e){setSt("Tidak bisa memuat dari Google Sheets. Menampilkan data browser.","var(--bad)")}
+}
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rp=v=>"Rp"+Number(v).toLocaleString("id-ID")+" jt";
+const fd=d=>d?new Date(d+"T00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"}):"-";
+const late=(d,done)=>!done&&d&&d<today;
+$("tgl").textContent=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+$("fs").innerHTML='<option value="">Semua status</option>'+ST.map(s=>`<option>${s}</option>`).join("");
+
+function kpis(){
+  const act=S.p.filter(p=>p.s!=="Selesai");
+  const klien=new Set(act.map(p=>p.k)).size;
+  const tl=S.t.filter(t=>!t.c&&t.d&&t.d<=today).length;
+  const pl=act.filter(p=>late(p.d,false)).length;
+  const val=act.reduce((a,p)=>a+p.v,0);
+  $("kpis").innerHTML=[
+   [klien,"Klien aktif",""],[act.length,"Proyek berjalan",""],
+   [rp(val),"Nilai proyek berjalan",""],
+   [tl+pl,"Perlu perhatian hari ini ("+pl+" proyek lewat deadline, "+tl+" tugas jatuh tempo)",(tl+pl)?"alert":""]
+  ].map(k=>`<div class="card kpi ${k[2]}"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("");
+}
+function projects(){
+  const f=$("fs").value,q=$("cari").value.toLowerCase();
+  const L=S.p.filter(p=>(!f||p.s===f)&&(p.k+" "+p.n).toLowerCase().includes(q)).sort((a,b)=>(a.d||"9").localeCompare(b.d||"9"));
+  $("pb").innerHTML=L.length?L.map(p=>`<tr>
+   <td><b>${esc(p.k)}</b><div class="sm">${esc(p.n)}</div></td>
+   <td><select data-s="${p.id}" class="pill ${p.s}" aria-label="Status">${ST.map(s=>`<option${s===p.s?" selected":""}>${s}</option>`).join("")}</select></td>
+   <td class="${late(p.d,p.s==="Selesai")?"late":""}">${fd(p.d)}${late(p.d,p.s==="Selesai")?'<div class="sm late">Terlambat</div>':""}</td>
+   <td>${rp(p.v)}</td>
+   <td><div class="bar"><i style="width:${p.g}%"></i></div><input type="range" min="0" max="100" step="5" value="${p.g}" data-g="${p.id}" aria-label="Progres" style="width:100%;padding:0;border:0;background:none;accent-color:var(--acc)"></td>
+   <td><button class="x" data-dp="${p.id}" aria-label="Hapus proyek">✕</button></td></tr>`).join(""):`<tr><td colspan="6" class="empty">Belum ada proyek yang cocok. Tambahkan proyek di bawah.</td></tr>`;
+}
+function tasks(){
+  const L=[...S.t].sort((a,b)=>a.c-b.c||(a.d||"9").localeCompare(b.d||"9")||b.r-a.r);
+  const col=["var(--mute)","var(--warn)","var(--bad)"];
+  $("tl").innerHTML=L.length?L.map(t=>`<div class="task ${t.c?"done":""}">
+   <input type="checkbox" data-c="${t.id}" ${t.c?"checked":""} aria-label="Selesai">
+   <span class="pr" style="background:${col[t.r]}" title="Prioritas"></span>
+   <div class="t">${esc(t.x)}<div class="sm ${late(t.d,t.c)?"late":""}">${t.d?fd(t.d):"Tanpa tenggat"}${late(t.d,t.c)?" · lewat tenggat":""}</div></div>
+   <button class="x" data-dt="${t.id}" aria-label="Hapus tugas">✕</button></div>`).join(""):`<div class="empty">Tidak ada tugas. Tambahkan tugas pertama Anda.</div>`;
+}
+function pipe(){
+  const mx=Math.max(1,...ST.map(s=>S.p.filter(p=>p.s===s).length));
+  $("pipe").innerHTML=ST.map(s=>{const n=S.p.filter(p=>p.s===s).length;
+   return `<div class="pipe"><span>${s}</span><div class="bar"><i style="width:${n/mx*100}%"></i></div><b>${n}</b></div>`}).join("");
+}
+function all(){kpis();projects();tasks();pipe();save()}
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.s){S.p.find(p=>p.id==t.dataset.s).s=t.value;if(t.value==="Selesai")S.p.find(p=>p.id==t.dataset.s).g=100;all()}
+  else if(t.dataset.g){S.p.find(p=>p.id==t.dataset.g).g=+t.value;all()}
+  else if(t.dataset.c){const x=S.t.find(k=>k.id==t.dataset.c);x.c=t.checked;all()}
+  else if(t.id==="fs")projects();
+});
+document.addEventListener("click",e=>{
+  const t=e.target;
+  if(t.dataset.dp){S.p=S.p.filter(p=>p.id!=t.dataset.dp);all()}
+  if(t.dataset.dt){S.t=S.t.filter(k=>k.id!=t.dataset.dt);all()}
+});
+$("cari").addEventListener("input",projects);
+$("addP").onclick=()=>{
+  const k=$("pk").value.trim(),n=$("pp").value.trim();
+  if(!k||!n){$("pk").focus();return}
+  S.p.push({id:Date.now(),k,n,s:"Brief",d:$("pd").value,v:+$("pn").value||0,g:0});
+  ["pk","pp","pn","pd"].forEach(i=>$(i).value="");all();
+};
+$("addT").onclick=()=>{
+  const x=$("tt").value.trim();if(!x){$("tt").focus();return}
+  S.t.push({id:Date.now(),x,d:$("td").value,r:+$("tp").value,c:false});
+  $("tt").value="";$("td").value="";all();
+};
+$("tt").addEventListener("keydown",e=>{if(e.key==="Enter")$("addT").click()});
+$("reset").onclick=()=>{if(confirm("Semua data (termasuk di Google Sheets) akan diganti data contoh. Lanjutkan?")){S=seed();all()}};
+kpis();projects();tasks();pipe();
+load();
+</script>
+</body>
+</html>
