@@ -24,7 +24,7 @@ button,input,select,textarea{font:inherit}button{border:0;border-radius:9px;padd
 <section class="kpis" id="kpis"></section>
 <div class="layout"><main class="stack">
 <section class="card"><div class="section-head"><h2>Monitoring proyek & campaign</h2><span class="tiny" id="projectCount"></span></div>
-<div class="toolbar"><input type="search" id="search" placeholder="Cari klien atau nama campaign…"><select id="statusFilter"><option value="">Semua status</option><option>Lead</option><option>Brief</option><option>Produksi</option><option>Review</option><option>Revisi</option><option>Selesai</option><option>Lost</option></select></div>
+<div class="toolbar"><input type="search" id="search" placeholder="Cari klien atau nama campaign…"><select id="statusFilter"><option value="">Semua status</option><option>Lead</option><option>Brief</option><option>Waiting Sign Quotation</option><option>Waiting Payment</option><option>Produksi</option><option>Review</option><option>Revisi</option><option>Selesai</option><option>Lost</option></select></div>
 <div class="table-wrap"><table><thead><tr><th>Klien / campaign</th><th>PIC Project</th><th>Status</th><th>Deadline</th><th>Nilai (Rp jt)</th><th>Progress</th><th></th></tr></thead><tbody id="projectsBody"></tbody></table></div></section>
 <section class="card"><div class="section-head"><h2>Pipeline & peluang bisnis</h2><button class="ghost" id="newLeadBtn">+ Tambah lead</button></div>
 <div class="table-wrap"><table><thead><tr><th>Prospek / brand</th><th>PIC Follow-up</th><th>Potensi (Rp jt)</th><th>Stage</th><th>Next follow-up</th><th></th></tr></thead><tbody id="leadsBody"></tbody></table></div></section>
@@ -40,7 +40,7 @@ button,input,select,textarea{font:inherit}button{border:0;border-radius:9px;padd
 const API_URL="https://script.google.com/macros/s/AKfycbzDTDEBsyaybkQIUCkWOQWK_aXZfxcvKxp2b9gIzsejT7eroCSpWtiYntjQeIzq1WvY/exec"; // Tempel URL Web App Google Apps Script yang berakhiran /exec
 const API_TOKEN="890890"; // Isi token yang sama dengan API_TOKEN di Code.gs
 const KEY="five-arena-ae-v2";
-const STATUSES=["Lead","Brief","Produksi","Review","Revisi","Selesai","Lost"];
+const STATUSES=["Lead","Brief","Waiting Sign Quotation","Waiting Payment","Produksi","Review","Revisi","Selesai","Lost"];
 const today=()=>new Date().toISOString().slice(0,10), plus=n=>{let d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
 const sample=()=>({projects:[
 {id:1,client:"Nyam Nyam",name:"40th Anniversary – Temukan Banyak Keseruan Barunya",status:"Produksi",deadline:plus(7),value:135,progress:65,owner:"Andri",notes:"Koordinasi KOL dan approval konten"},
